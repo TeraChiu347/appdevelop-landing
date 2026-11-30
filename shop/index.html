@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24463a">
+  <meta name="description" content="不用架網站也能有自己的網路商店：顧客自己結帳、回報匯款，後台確認收款、出貨、列印超商寄件總表。用你自己的 Google 試算表運作。阿珀開發 APO。">
+  <meta property="og:title" content="阿珀網路商店｜線上試用">
+  <meta property="og:description" content="顧客自己選商品、結帳、回報匯款；後台確認收款、勾選出貨，超商寄件總表一鍵列印。立即線上試用。">
+  <title>阿珀網路商店｜線上試用｜阿珀開發</title>
+  <style>
+    /* 版面：沿用阿珀官網（米白底、綠字、金色點綴）；功能區圖文左右交錯 */
+    :root {
+      --green: #24463a;
+      --green-dark: #17372d;
+      --gold: #c8a96b;
+      --gold-ink: #8b6b34;
+      --cream: #f7f1e7;
+      --paper: #fffdf8;
+      --border: #e7ded1;
+      --ink: #2e312f;
+      --muted: #7a817d;
+      --radius: 20px;
+      --shadow: 0 16px 45px rgba(34, 52, 41, .07);
+      --sans: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --num: Georgia, "Times New Roman", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none !important; } }
+    body { margin: 0; min-width: 320px; overflow-x: hidden; background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img { max-width: 100%; height: auto; display: block; }
+    .container { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .17em; }
+    .eyebrow::before { content: ""; height: 1px; width: 20px; background: var(--gold); }
+
+    /* 導覽列 */
+    .topbar { border-bottom: 1px solid var(--border); background: rgba(255, 253, 248, .9); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px); }
+    .nav { display: flex; justify-content: space-between; align-items: center; min-height: 68px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--green); font-weight: 800; white-space: nowrap; }
+    .brand img { height: 36px; width: auto; }
+    .brand span { padding-left: 12px; border-left: 1px solid var(--border); font-size: 15px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { text-decoration: none; font-size: 13px; font-weight: 700; }
+    .nav-links a:hover { color: var(--gold-ink); }
+    .nav-links .nav-cta { border: 1px solid var(--green); border-radius: 100px; padding: 7px 16px; color: var(--green); }
+    .nav-links .nav-cta:hover { background: rgba(36, 70, 58, .06); color: var(--green); }
+
+    /* 按鈕 */
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 52px; padding: 12px 25px; border: 1px solid transparent; border-radius: 11px; text-decoration: none; font-size: 15px; font-weight: 800; transition: transform .2s ease, background .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .btn-gold { background: var(--gold); color: var(--green-dark); box-shadow: 0 7px 20px rgba(94, 72, 30, .13); }
+    .btn-gold:hover { background: #d6b77b; }
+    .btn-outline { border-color: var(--green); color: var(--green); background: transparent; }
+    .btn-outline:hover { background: rgba(36, 70, 58, .06); }
+    .microcopy { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+    /* 首屏 */
+    .hero { padding: 76px 0 88px; }
+    .hero-layout { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 56px; }
+    .hero h1 { margin: 18px 0 16px; font-size: clamp(34px, 4.3vw, 54px); line-height: 1.22; letter-spacing: -.035em; color: var(--green); font-weight: 850; text-wrap: balance; }
+    .hero .lede { max-width: 520px; font-size: clamp(17px, 1.8vw, 20px); line-height: 1.8; font-weight: 600; margin: 0; }
+    .hero .support { color: var(--muted); font-size: 14px; margin: 12px 0 26px; }
+    .hero-art { position: relative; border: 1px solid #d5cbbb; background: #efe7d9; border-radius: 28px; padding: 26px; box-shadow: 20px 20px 0 rgba(36, 70, 58, .045); }
+    .hero-art img { border-radius: 14px; border: 1px solid #ddd3c2; box-shadow: var(--shadow); width: 100%; }
+    .art-stamp { position: absolute; right: -10px; bottom: 26px; background: var(--green); color: var(--paper); font-family: var(--num); font-size: 12px; letter-spacing: .14em; padding: 10px 16px; border-radius: 10px; transform: rotate(-3deg); }
+
+    /* 區塊 */
+    .section { padding: 84px 0; }
+    .section-paper { background: var(--paper); border-block: 1px solid var(--border); }
+    .section-head { max-width: 680px; margin: 0 auto 44px; text-align: center; }
+    .section-head h2 { color: var(--green); font-size: clamp(27px, 3vw, 37px); line-height: 1.35; letter-spacing: -.02em; margin: 12px 0 10px; text-wrap: balance; }
+    .section-head p { color: #626963; margin: 0; }
+
+    /* 每月流程 */
+    .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .step { background: var(--cream); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 20px; }
+    .step-num { font-family: var(--num); font-size: 36px; color: #bc9e65; line-height: 1; }
+    .step h3 { font-size: 17px; color: var(--green); margin: 16px 0 6px; }
+    .step p { color: #626963; margin: 0; font-size: 14px; }
+
+    /* 功能（圖文交錯） */
+    .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; align-items: center; }
+    .feature + .feature { margin-top: 72px; }
+    .feature:nth-child(even) .feature-shot { order: 2; }
+    .feature-shot { background: #efe7d9; border: 1px solid #ddd3c2; border-radius: 24px; padding: 18px; }
+    .feature-shot img { border-radius: 12px; border: 1px solid #ddd3c2; box-shadow: var(--shadow); width: 100%; }
+    .feature-shot.phone img { width: auto; max-height: 460px; margin-inline: auto; }
+    .feature h3 { color: var(--green); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.4; margin: 10px 0 12px; letter-spacing: -.015em; }
+    .feature p { color: #555c57; margin: 0 0 14px; }
+    .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .checks li { position: relative; padding-left: 26px; font-size: 15px; }
+    .checks li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--gold-ink); font-weight: 800; }
+
+    /* 其他功能 */
+    .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .mini { background: var(--cream); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .mini h3 { font-size: 16px; color: var(--green); margin: 0 0 6px; }
+    .mini p { font-size: 14px; color: #626963; margin: 0; }
+
+    /* 常見問題 */
+    .faq-list { max-width: 820px; margin-inline: auto; border-top: 1px solid var(--border); }
+    details { border-bottom: 1px solid var(--border); }
+    summary { list-style: none; cursor: pointer; color: var(--green); font-size: 16px; font-weight: 750; padding: 20px 36px 20px 0; position: relative; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; right: 4px; top: 15px; font-size: 26px; color: #a58a5b; font-weight: 400; }
+    details[open] summary::after { content: "−"; }
+    .faq-answer { margin: 0 0 22px; padding-right: 32px; color: #5f6661; font-size: 15px; }
+
+    /* 結尾 */
+    .closing { text-align: center; padding: 84px 0 92px; }
+    .closing h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.35; color: var(--green); margin: 14px 0 12px; text-wrap: balance; }
+    .closing p { color: #676c66; margin: 0 auto 26px; max-width: 560px; }
+    .closing .actions { justify-content: center; }
+    footer { background: #eee8db; border-top: 1px solid #e1d6c5; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 24px 0; font-size: 12px; color: #687169; }
+    .footer-inner p { margin: 0; }
+    .footer-inner a { text-decoration: none; color: var(--green); font-weight: 750; }
+
+    @media (max-width: 980px) {
+      .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-layout, .feature { gap: 36px; }
+    }
+    @media (max-width: 760px) {
+      .nav-links > a:not(.nav-cta) { display: none; }
+      .brand img { height: 30px; }
+      .brand span { font-size: 14px; padding-left: 10px; }
+      .hero { padding: 48px 0 60px; }
+      .hero-layout, .feature { grid-template-columns: 1fr; }
+      .feature:nth-child(even) .feature-shot { order: 0; }
+      .feature + .feature { margin-top: 56px; }
+      .art-stamp { right: 8px; }
+      .section { padding: 60px 0; }
+      .steps { grid-template-columns: 1fr; }
+      .step { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; padding: 18px 20px; }
+      .step-num { grid-row: span 2; font-size: 30px; }
+      .step h3 { margin: 0 0 2px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 460px) {
+      .actions { flex-direction: column; }
+      .actions .btn { width: 100%; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="container nav" aria-label="主要導覽">
+      <a class="brand" href="https://www.apodevelop.com/">
+        <img src="https://www.apodevelop.com/assets/apo-logo.svg" alt="阿珀開發 ApoDevelop" width="101" height="36">
+        <span>阿珀網路商店</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how">怎麼運作</a>
+        <a href="#features">功能</a>
+        <a href="#faq">常見問題</a>
+        <a class="nav-cta" href="shop.html">立即試用</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div>
+          <span class="eyebrow">阿珀開發 APO・網路商店</span>
+          <h1 id="hero-title">不用架網站<br>也能有自己的網路商店</h1>
+          <p class="lede">顧客自己選商品、結帳、回報匯款；你在後台確認收款、勾選出貨，超商寄件總表一鍵列印。</p>
+          <p class="support">用你自己的 Google 試算表運作，訂單與顧客資料都在你手上。</p>
+          <div class="actions">
+            <a class="btn btn-gold" href="shop.html">▶ 逛逛示範商店</a>
+            <a class="btn btn-outline" href="admin.html">打開商家後台</a>
+          </div>
+          <p class="microcopy">試用版的商店、商品、顧客都是虛構的，資料只存在你的瀏覽器，下單不會真的收款或寄信。</p>
+        </div>
+        <div class="hero-art">
+          <img src="assets/img/cover.svg" alt="示範商店「好食小農」的封面" width="1200" height="400">
+          <div class="art-stamp" aria-hidden="true">SHOP · ORDER · SHIP</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-paper" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2 id="how-title">試用時可以這樣走一遍</h2>
+          <p>先用顧客的身分下一張單，再到商家後台把它處理完。</p>
+        </div>
+        <ol class="steps">
+          <li class="step"><div class="step-num">01</div><h3>顧客下單</h3><p>在示範商店選商品、選 7-11 取貨或宅配，送出訂單。</p></li>
+          <li class="step"><div class="step-num">02</div><h3>回報付款</h3><p>訂單頁回報匯款末五碼，或掃 LINE Pay 收款碼後回報。</p></li>
+          <li class="step"><div class="step-num">03</div><h3>確認收款</h3><p>後台首頁看到「待確認匯款」，點進去按確認。</p></li>
+          <li class="step"><div class="step-num">04</div><h3>出貨</h3><p>待出貨清單勾選、填寄件代碼，列印寄件總表。</p></li>
+          <li class="step"><div class="step-num">05</div><h3>顧客查進度</h3><p>回到訂單頁，看得到已出貨和物流單號。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">FEATURES</span>
+          <h2 id="features-title">小商家需要的，剛好都有</h2>
+        </div>
+        <div class="mini-grid">
+          <div class="mini"><h3>商店頁自己編</h3><p>Logo、封面、簡介、公告、購物須知、商品分類，手機看起來剛剛好。</p></div>
+          <div class="mini"><h3>配送方式自己設</h3><p>宅配、7-11／全家取貨、自取，各自設運費和免運門檻，也可以取貨付款。</p></div>
+          <div class="mini"><h3>未付款自動取消</h3><p>下單後幾小時沒付款就自動取消、補回庫存，期限前還會先寄提醒信。</p></div>
+          <div class="mini"><h3>匯款、掃碼都能回報</h3><p>匯款填末五碼；沒申請 LINE Pay 也能放收款 QR 碼。另有 LINE Pay 線上付款可加購。</p></div>
+          <div class="mini"><h3>出貨不漏單</h3><p>待出貨依付款時間排，批次出貨、寄件總表列印，出貨通知自動寄給顧客。</p></div>
+          <div class="mini"><h3>原本 LINE 收的單也能匯入</h3><p>整理成 CSV 一次匯入，跟網站訂單一起管理；顧客名單、回購分析一目了然。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-paper" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2 id="faq-title">常見問題</h2>
+        </div>
+        <div class="faq-list" id="sheet">
+          <details>
+            <summary>需要架網站或租主機嗎？</summary>
+            <p class="faq-answer">不用。系統裝在你自己的 Google 帳號裡，資料存在你的 Google 試算表，用試算表也能直接看所有訂單。我們會線上陪你安裝，大約 15 分鐘。</p>
+          </details>
+          <details>
+            <summary>會收手續費或抽成嗎？</summary>
+            <p class="faq-answer">不抽成。顧客直接匯款或付款給你，錢不會經過我們。</p>
+          </details>
+          <details>
+            <summary>可以直接串 7-11 或全家寄件嗎？</summary>
+            <p class="faq-answer">顧客結帳時會填取貨門市，後台有「複製寄件資料」和寄件總表，到超商或賣貨便建單很快。要自動產生寄件編號，可以另外串接綠界物流（需要申請綠界帳號）。</p>
+          </details>
+          <details>
+            <summary>可以開發票嗎？</summary>
+            <p class="faq-answer">結帳時可以收集發票資料（載具、統編、捐贈），跟訂單一起匯出。不需要發票也可以在設定裡關掉。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="container">
+        <span class="eyebrow">TRY IT</span>
+        <h2 id="closing-title">先試試看，再告訴我們你的想法</h2>
+        <p>試用版可以隨意操作，玩亂了按上方的「重設資料」就會恢復。想開店或有功能建議，歡迎加阿珀開發官方 LINE：@appdevelop。</p>
+        <div class="actions">
+          <a class="btn btn-gold" href="shop.html">▶ 逛逛示範商店</a>
+          <a class="btn btn-outline" href="https://line.me/R/ti/p/@appdevelop">加 LINE 詢問</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>© 阿珀開發 APO・阿珀網路商店</p>
+      <a href="#top">回到頁首 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
