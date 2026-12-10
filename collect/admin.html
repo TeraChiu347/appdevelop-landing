@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>月報收件管理（示範）｜阿珀開發</title>
+
+<style>
+  :root { --main:#31584b; --light:#eaf1ee; --warn:#b5462f; --ok:#2f7d4f; --line:#dde3e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; background:#f6f7f5; color:#222; }
+  header { background:var(--main); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; opacity:.9; font-size:14px; }
+  main { max-width:1180px; margin:0 auto; padding:16px 20px; }
+  header { padding-left:max(16px, calc((100% - 1180px) / 2 + 20px)); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+  label { display:block; font-weight:600; margin:12px 0 6px; }
+  input[type=text], input[type=password], input[type=date], textarea { width:100%; padding:9px; font-size:15px; border:1px solid #bbb; border-radius:8px; font-family:inherit; }
+  textarea { min-height:150px; line-height:1.5; }
+  button, .btn { display:inline-block; background:var(--main); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; text-decoration:none; }
+  button.ghost, .btn.ghost { background:#fff; color:var(--main); border:1px solid var(--main); }
+  button.small { padding:4px 10px; font-size:13px; }
+  button:disabled { opacity:.5; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { background:#fff; color:var(--main); border:1px solid var(--main); }
+  .tabs button.on { background:var(--main); color:#fff; }
+  .muted { color:#666; font-size:13px; }
+  .bar { height:10px; background:#eee; border-radius:6px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--ok); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--light); color:var(--main); }
+  tr.grp { cursor:pointer; }
+  tr.grp:hover { background:#fafcfb; }
+  td.num { text-align:center; white-space:nowrap; }
+  .no { color:var(--warn); font-weight:600; }
+  .ok { color:var(--ok); font-weight:600; }
+  .detail td { background:#fbfcfb; }
+  .detail table th { background:#f1f4f2; }
+  .files a { color:var(--main); margin-right:8px; }
+  .big { font-size:28px; font-weight:700; color:var(--main); }
+  .stats { display:flex; gap:24px; flex-wrap:wrap; align-items:center; }
+  .msg { padding:10px 12px; border-radius:8px; margin-bottom:12px; display:none; }
+  .msg.err { background:#fbe9e5; color:var(--warn); display:block; }
+  .msg.info { background:var(--light); color:var(--main); display:block; }
+  .links a { margin-right:8px; margin-bottom:6px; }
+  input[type=file] { display:none; }
+  .remind h3 { margin:0 0 8px; font-size:16px; }
+  #remindList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  #remindList .card { margin:0; }
+  @media (max-width: 760px) {
+    main { padding:12px; }
+    #remindList { grid-template-columns:1fr; }
+    .stats { gap:14px; }
+    .big { font-size:22px; }
+    .links { margin-left:0 !important; width:100%; }
+    th, td { padding:7px 4px; font-size:13px; }
+    th:nth-child(5), td:nth-child(5) { width:auto !important; }
+    .detail table thead { display:none; }
+    .detail table tr { display:block; padding:8px 0; border-bottom:1px solid var(--line); }
+    .detail table td { display:inline-block; border:0; padding:2px 6px 2px 0; }
+    .detail table td:first-child { display:block; }
+    textarea { font-size:16px; }
+  }
+
+  .demo-bar { background:#24463a; color:#f7f1e7; font-size:13px; }
+  .demo-bar .in { max-width:1180px; margin:0 auto; padding:8px 16px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
+  .demo-bar b { color:#c8a96b; letter-spacing:.08em; }
+  .demo-bar a { color:#f7f1e7; }
+  .demo-bar a.on { color:#c8a96b; font-weight:700; text-decoration:none; }
+  .demo-bar .sp { flex:1; }
+</style>
+</head>
+<body>
+<div class="demo-bar"><div class="in"><b>DEMO 示範版</b><span>店名、資料都是虛構的，上傳的檔案不會離開你的電腦</span><span class="sp"></span><a href="upload.html">收件端（分店）</a>｜<a href="admin.html" class="on">管理後台（總部）</a>｜<a href="#" onclick="APO_DEMO_RESET();return false">重設示範資料</a>｜<a href="index.html">回介紹頁</a></div></div>
+<header>
+  <h1>好日子烘焙・月報收件管理</h1>
+  <p id="sub"></p>
+</header>
+<main>
+  <div id="msg" class="msg"></div>
+
+  <div id="login" class="card">
+    <label for="key" style="margin-top:0">管理密碼</label>
+    <input type="password" id="key">
+    <div style="margin-top:12px"><button id="loginBtn">登入</button></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button data-tab="progress" class="on">繳交進度</button>
+      <button data-tab="remind">催繳訊息</button>
+      <button data-tab="setting">總設定</button>
+      <button class="ghost" id="reload" style="margin-left:auto">重新整理</button>
+    </div>
+
+    <section id="tab-progress">
+      <div class="card stats">
+        <div><div class="muted">全公司進度</div><div class="big" id="totPct"></div></div>
+        <div><div class="muted">應交</div><div class="big" id="totAll"></div></div>
+        <div><div class="muted">已交</div><div class="big ok" id="totDone"></div></div>
+        <div><div class="muted">未交</div><div class="big no" id="totNo"></div></div>
+        <div class="links" style="margin-left:auto">
+          <a class="btn ghost" id="folderLink" target="_blank">開啟收件資料夾</a>
+          <a class="btn ghost" id="sheetLink" target="_blank">開啟試算表</a>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>區域</th><th class="num">應交</th><th class="num">已交</th><th class="num">未交</th><th style="width:30%">進度</th></tr></thead>
+          <tbody id="grpBody"></tbody>
+        </table>
+      </div>
+      <p class="muted">點一列可展開明細。管理員也可以在明細裡替分店代傳檔案。</p>
+    </section>
+
+    <section id="tab-remind" style="display:none">
+      <div class="card">
+        <div class="stats">
+          <div>依各區產生催繳文字，按「複製」後貼到 LINE 群組。</div>
+          <button class="ghost" id="copyAll" style="margin-left:auto">複製全公司未交總表</button>
+        </div>
+        <p class="muted" style="margin-bottom:0">訊息格式可在「總設定 → 催繳範本」修改。</p>
+      </div>
+      <div id="remindList"></div>
+    </section>
+
+    <section id="tab-setting" style="display:none">
+      <div class="card">
+        <label for="sTerm" style="margin-top:0">本次收件月份</label>
+        <input type="text" id="sTerm" placeholder="115-2">
+        <div class="muted">換月份後，系統改讀應交清單中該月的項目，檔案也會存到新的資料夾。（示範版不能改月份）</div>
+
+        <label for="sDeadline">截止日</label>
+        <input type="date" id="sDeadline">
+
+        <label><input type="checkbox" id="sOpen"> 開放收件（取消勾選後分店就不能上傳）</label>
+
+        <label for="sPass">分店通關碼</label>
+        <input type="text" id="sPass" placeholder="留空＝分店不用輸入">
+
+        <label for="sNotice">首頁「本月收件說明」文字</label>
+        <textarea id="sNotice"></textarea>
+        <div class="muted">顯示在分店選擇的上方，自動分成可展開的卡片：第一行【…】當總標題；「1. 小標」或「短標題＋下一行 - 項目」會開一張新卡片；「- 」是項目，前面空兩格的「- 」是子項目。留空就不顯示。</div>
+
+        <label for="sTpl">催繳範本</label>
+        <textarea id="sTpl"></textarea>
+        <div class="muted">可用代碼：{群組}、{學期}、{截止日}、{名單}、{網址}</div>
+
+        <div style="margin-top:14px"><button id="saveConf">儲存設定</button></div>
+      </div>
+      <div class="card">
+        <b>下載專區（表單範本・填寫說明）</b>
+        <p class="muted">把表單範本、填寫說明等檔案（Word、PDF、Google 文件都可以）放進雲端的「下載專區」資料夾，收件首頁就會自動列出，依檔名排序（想控制順序可在檔名前加 1、2、3）。不用另外設定分享權限。要拿掉某個範本，從資料夾刪除即可。</p>
+        <div id="dlNow" class="muted" style="margin-bottom:10px"></div>
+        <a class="btn ghost" id="dlFolderLink" target="_blank">開啟下載專區資料夾</a>
+      </div>
+      <div class="card">
+        <b>應交清單（分店、要交的文件）</b>
+        <p class="muted">請到試算表的「應交清單」分頁修改：
+          <br>・文件名稱：改「文件」欄，檔名會自動跟著變
+          <br>・換人：改「負責人」欄
+          <br>・新增項目：在最下面加一列，項目ID 不要重複（例如 2027-01-025）
+          <br>・特殊檔名：填「自訂檔名」欄，會取代系統自動產生的檔名
+          <br>・不用交：整列刪除</p>
+        <a class="btn ghost" id="sheetLink2" target="_blank">開啟試算表</a>
+      </div>
+      <div class="card">
+        <b>分店繳交網址</b>
+        <div class="row" style="display:flex;gap:8px;margin-top:8px">
+          <input type="text" id="teacherUrl" readonly>
+          <button class="ghost" id="copyUrl">複製</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/fake-backend.js"></script>
+<script>try { sessionStorage.setItem('cp_admin', 'demo'); } catch (e) {}</script>
+<script>
+var KEY = '', D = null, OPEN = {};
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function msg(text, type) { var m = $('msg'); m.textContent = text || ''; m.className = text ? 'msg ' + (type || 'err') : 'msg'; }
+function call(fn, args, ok, fail) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    msg(e && e.message ? e.message : String(e));
+    document.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    if (fail) fail(e);
+  });
+  r[fn].apply(r, args);
+}
+function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+
+function login(key) {
+  $('loginBtn').disabled = true;
+  call('adminGet', [key], function (d) {
+    KEY = key; try { sessionStorage.setItem('cp_admin', key); } catch (e) {}
+    $('login').style.display = 'none'; $('app').style.display = 'block'; msg('');
+    show(d);
+  }, function () { try { sessionStorage.removeItem('cp_admin'); } catch (e) {} $('login').style.display = 'block'; });
+}
+
+function show(d) {
+  D = d;
+  $('sub').textContent = d.conf.termName + '｜截止日 ' + (d.conf.deadlineText || '未設定') + '｜' + (d.conf.open ? '收件中' : '已停止收件');
+  $('totPct').textContent = pct(d.done, d.total) + '%';
+  $('totAll').textContent = d.total; $('totDone').textContent = d.done; $('totNo').textContent = d.total - d.done;
+  $('folderLink').href = d.folderUrl || '#'; $('sheetLink').href = d.sheetUrl; $('sheetLink2').href = d.sheetUrl;
+  $('teacherUrl').value = d.url;
+  renderGroups(); renderRemind(); fillConf();
+}
+
+function renderGroups() {
+  $('grpBody').innerHTML = D.groups.map(function (g, gi) {
+    var p = pct(g.done, g.total), miss = g.total - g.done;
+    var row = '<tr class="grp" data-g="' + gi + '"><td><b>' + (OPEN[g.name] ? '▾ ' : '▸ ') + esc(g.name) + '</b></td>' +
+      '<td class="num">' + g.total + '</td><td class="num ok">' + g.done + '</td>' +
+      '<td class="num ' + (miss ? 'no' : '') + '">' + miss + '</td>' +
+      '<td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:' + p + '%"></i></div>' + p + '%</div></td></tr>';
+    if (!OPEN[g.name]) return row;
+    return row + '<tr class="detail"><td colspan="5"><table><thead><tr><th>項目</th><th>負責人</th><th>狀態</th><th>檔案</th><th></th></tr></thead><tbody>' +
+      g.items.map(function (it) {
+        return '<tr><td>' + esc(it.label) + '<div class="muted">' + esc(it.fileBase) + '</div></td>' +
+          '<td>' + esc(it.owner) + '</td>' +
+          '<td class="' + (it.done ? 'ok' : 'no') + '">' + (it.done ? '已交' : '未交') + '</td>' +
+          '<td class="files">' + it.files.map(function (f) {
+            return '<a href="' + esc(f.url) + '" target="_blank">' + esc(f.ext.toUpperCase()) + '</a><span class="muted">' + esc(f.time) + (f.by !== it.owner ? '・' + esc(f.by) : '') + '</span>';
+          }).join('<br>') + '</td>' +
+          '<td><input type="file" id="f_' + esc(it.id) + '" data-id="' + esc(it.id) + '" accept=".pdf,.doc,.docx,.odt">' +
+          '<button class="ghost small" data-pick="' + esc(it.id) + '">代傳</button></td></tr>';
+      }).join('') + '</tbody></table></td></tr>';
+  }).join('');
+}
+
+/* ---------- 催繳 ---------- */
+function greet(g) {
+  var first = g.items[0];
+  if (first && first.cat === '部定') return g.name + '領域';
+  if (first && first.cat === '彈性') return '彈性學習課程';
+  var owners = [];
+  g.items.forEach(function (i) { if (owners.indexOf(i.owner) < 0) owners.push(i.owner); });
+  return owners.join('、');
+}
+function missingLines(items) {
+  var by = {}, order = [];
+  items.filter(function (i) { return !i.done; }).forEach(function (i) {
+    if (!by[i.owner]) { by[i.owner] = []; order.push(i.owner); }
+    by[i.owner].push(i.label);
+  });
+  return order.map(function (o) { return '・' + o + '：' + by[o].join('、'); });
+}
+function fillTpl(group, lines) {
+  return D.conf.template
+    .replace(/\{群組\}/g, group).replace(/\{學期\}/g, D.conf.termName)
+    .replace(/\{截止日\}/g, D.conf.deadlineText || '').replace(/\{名單\}/g, lines.join('\n'))
+    .replace(/\{網址\}/g, D.url);
+}
+function renderRemind() {
+  var html = D.groups.filter(function (g) { return g.done < g.total; }).map(function (g, i) {
+    var text = fillTpl(greet(g), missingLines(g.items));
+    return '<div class="card remind"><div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<h3>' + esc(g.name) + '　<span class="no">未交 ' + (g.total - g.done) + ' 份</span></h3>' +
+      '<button class="small" data-copy="r' + i + '">複製</button></div>' +
+      '<textarea id="r' + i + '">' + esc(text) + '</textarea></div>';
+  }).join('');
+  $('remindList').innerHTML = html || '<div class="card ok">全部都交齊了！</div>';
+}
+function allMissingText() {
+  var out = ['【' + D.conf.termName + ' 月報未交總表】', '截止日：' + (D.conf.deadlineText || ''), '統計：應交 ' + D.total + ' 份，已交 ' + D.done + ' 份，未交 ' + (D.total - D.done) + ' 份', ''];
+  D.groups.forEach(function (g) {
+    var lines = missingLines(g.items);
+    if (lines.length) out.push('〔' + g.name + '〕', lines.join('\n'), '');
+  });
+  out.push('繳交網址：' + D.url);
+  return out.join('\n');
+}
+function copyText(text, btn) {
+  function done() { var t = btn.textContent; btn.textContent = '已複製'; setTimeout(function () { btn.textContent = t; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { msg('無法自動複製，請手動選取文字複製'); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- 設定 ---------- */
+function fillConf() {
+  $('sTerm').value = D.conf.term;
+  $('sDeadline').value = (D.conf.deadline || '').split('/').join('-').replace(/-(\d)(?=-|$)/g, '-0$1');
+  $('sOpen').checked = D.conf.open;
+  $('sPass').value = D.conf.passcode;
+  $('sTpl').value = D.conf.template;
+  $('sNotice').value = D.conf.notice || '';
+  $('dlFolderLink').href = D.dlFolderUrl || '#';
+  $('dlNow').textContent = D.downloads.length ? '目前列出：' + D.downloads.map(function (f) { return f.name; }).join('、') : '目前資料夾是空的，首頁不會顯示下載專區。';
+}
+
+/* ---------- 事件 ---------- */
+$('loginBtn').addEventListener('click', function () { login($('key').value.trim()); });
+$('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
+$('reload').addEventListener('click', function () { msg(''); call('adminGet', [KEY], show); });
+document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tabs [data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    ['progress', 'remind', 'setting'].forEach(function (t) { $('tab-' + t).style.display = t === b.getAttribute('data-tab') ? 'block' : 'none'; });
+  });
+});
+$('grpBody').addEventListener('click', function (e) {
+  var pick = e.target.getAttribute('data-pick');
+  if (pick) { $('f_' + pick).click(); return; }
+  var tr = e.target.closest('tr.grp');
+  if (!tr) return;
+  var g = D.groups[+tr.getAttribute('data-g')];
+  OPEN[g.name] = !OPEN[g.name]; renderGroups();
+});
+$('grpBody').addEventListener('change', function (e) {
+  var id = e.target.getAttribute('data-id'), file = e.target.files[0];
+  if (!id || !file) return;
+  if (!/\.(pdf|docx?|odt)$/i.test(file.name)) { msg('只接受 PDF 或 Word 檔'); return; }
+  msg('代傳中…（' + file.name + '）', 'info');
+  var reader = new FileReader();
+  reader.onload = function () {
+    call('adminUpload', [KEY, id, file.name, String(reader.result).split(',')[1]], function (d) { show(d); msg(d.pdf === true ? '代傳完成，Word 已自動另存 PDF' : d.pdf === false ? '代傳完成，但 Word 轉 PDF 失敗' : '代傳完成', 'info'); });
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+$('remindList').addEventListener('click', function (e) {
+  var id = e.target.getAttribute('data-copy');
+  if (id) copyText($(id).value, e.target);
+});
+$('copyAll').addEventListener('click', function () { copyText(allMissingText(), $('copyAll')); });
+$('copyUrl').addEventListener('click', function () { copyText($('teacherUrl').value, $('copyUrl')); });
+$('saveConf').addEventListener('click', function () {
+  $('saveConf').disabled = true;
+  call('adminSaveConf', [KEY, {
+    term: $('sTerm').value, deadline: $('sDeadline').value, open: $('sOpen').checked,
+    passcode: $('sPass').value, template: $('sTpl').value, notice: $('sNotice').value
+  }], function (d) { $('saveConf').disabled = false; msg('設定已儲存', 'info'); show(d); });
+});
+
+(function () {
+  var k = ''; try { k = sessionStorage.getItem('cp_admin') || ''; } catch (e) {}
+  if (k) { $('login').style.display = 'none'; login(k); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>月報收件（示範）｜阿珀開發</title>
+
+<style>
+  :root { --main:#31584b; --light:#eaf1ee; --warn:#b5462f; --ok:#2f7d4f; --line:#dde3e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; background:#f6f7f5; color:#222; -webkit-text-size-adjust:100%; }
+  header { background:var(--main); color:#fff; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 16px; }
+  header .wrap { padding-top:18px; padding-bottom:18px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:6px 0 0; opacity:.92; font-size:15px; }
+  .layout { display:grid; grid-template-columns:380px minmax(0,1fr); gap:20px; padding-top:20px; padding-bottom:40px; align-items:start; }
+  aside { min-width:0; }
+  main { min-width:0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  h2 { margin:0 0 12px; font-size:17px; color:var(--main); }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  input[type=text], input[type=password] { width:100%; padding:11px 12px; font-size:16px; border:1px solid #bbb; border-radius:8px; background:#fff; }
+  button { font-family:inherit; background:var(--main); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--main); border:1px solid var(--main); }
+  button:disabled { opacity:.5; cursor:default; }
+  .muted { color:#666; font-size:13px; }
+  .msg { padding:11px 14px; border-radius:8px; margin-bottom:14px; display:none; }
+  .msg.err { background:#fbe9e5; color:var(--warn); display:block; }
+  .msg.info { background:var(--light); color:var(--main); display:block; }
+
+  /* 側欄：下載專區＋注意事項 */
+  details.side > summary { list-style:none; cursor:pointer; font-weight:600; color:var(--main); display:none; }
+  details.side > summary::-webkit-details-marker { display:none; }
+  .dl { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .dl:first-child { border-top:0; padding-top:0; }
+  .dl span { word-break:break-all; font-size:15px; }
+  .dl button { flex-shrink:0; padding:7px 12px; font-size:14px; }
+  .notice { line-height:1.7; font-size:15px; }
+  /* 撰寫重點：分卡片 */
+  #noticeBox { margin-bottom:14px; }
+  #noticeBox .ttl { font-size:17px; font-weight:700; color:var(--main); margin:0 0 10px; }
+  .nsecs { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; align-items:start; }
+  details.nsec { background:#fff; border:1px solid var(--line); border-radius:12px; padding:0; }
+  details.nsec > summary { list-style:none; cursor:pointer; padding:14px 16px; font-weight:700; color:var(--main); display:flex; justify-content:space-between; gap:8px; }
+  details.nsec > summary::-webkit-details-marker { display:none; }
+  details.nsec > summary::after { content:'展開 ▾'; font-weight:400; font-size:13px; color:#888; flex-shrink:0; }
+  details.nsec[open] > summary::after { content:'收合 ▴'; }
+  details.nsec[open] > summary { border-bottom:1px solid var(--line); }
+  details.nsec .notice { padding:10px 16px 14px; }
+  .nintro { margin-bottom:10px; }
+  #noticeBar { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:14px; cursor:pointer; color:var(--main); font-weight:600; }
+  #noticeBar span.muted { font-weight:400; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-start; justify-content:center; padding:24px 12px; z-index:50; overflow:auto; }
+  .modal.on { display:flex; }
+  .modal .box { background:#fff; border-radius:12px; max-width:760px; width:100%; padding:20px 22px; position:relative; }
+  .modal .x { position:absolute; top:12px; right:12px; padding:6px 12px; }
+  .modal .sec + .sec { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
+  .notice .t { font-size:16px; font-weight:700; color:var(--main); margin:2px 0 8px; }
+  .notice .h { font-weight:700; margin:12px 0 4px; }
+  .notice .b, .notice .b2 { position:relative; padding-left:16px; margin:2px 0; }
+  .notice .b::before { content:'•'; position:absolute; left:3px; color:var(--main); }
+  .notice .b2 { margin-left:16px; }
+  .notice .b2::before { content:'–'; position:absolute; left:2px; color:#888; }
+  .notice .p { margin:2px 0; }
+  .notice .l { font-weight:600; color:#333; margin:8px 0 2px; }
+  .notice .gap { height:8px; }
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0 0 12px; padding:12px; background:var(--light); border-radius:8px; font-size:15px; }
+  .facts dt { color:#555; }
+  .facts dd { margin:0; font-weight:600; }
+  .facts dd.no { color:var(--warn); }
+  .stat { margin-top:14px; }
+  .stat .row { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; }
+  .stat .row b { font-size:20px; }
+  .stat .bar { height:12px; background:#f3d9d3; border-radius:6px; overflow:hidden; margin:8px 0 6px; }
+  .stat .bar i { display:block; height:100%; background:var(--ok); transition:width .3s; }
+  .stat .leg { display:flex; justify-content:space-between; font-size:14px; }
+
+  /* 選名字 */
+  .names { display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:8px; margin-top:12px; max-height:56vh; overflow:auto; padding:2px; }
+  .names button { background:#fff; color:#222; border:1px solid #cfd8d4; padding:12px 6px; font-size:16px; }
+  .names button:hover { border-color:var(--main); background:var(--light); }
+  .names button.last { border-color:var(--main); box-shadow:inset 0 0 0 1px var(--main); }
+  .names .unit { color:var(--main); font-weight:600; }
+
+  /* 我的項目 */
+  .hello { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .hello .who { font-size:19px; }
+  .progress { height:10px; background:#eee; border-radius:6px; overflow:hidden; margin:12px 0 8px; }
+  .progress i { display:block; height:100%; background:var(--ok); transition:width .3s; }
+  .items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .item { margin:0; display:flex; flex-direction:column; gap:8px; transition:border-color .15s, background .15s; }
+  .item.drag { border-color:var(--main); background:var(--light); border-style:dashed; }
+  .item.done { border-left:5px solid var(--ok); }
+  .item.todo { border-left:5px solid var(--warn); }
+  .item h3 { margin:0; font-size:17px; display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .fname { font-family:ui-monospace,Menlo,monospace; font-size:13px; color:#555; background:#f4f6f5; padding:6px 8px; border-radius:6px; word-break:break-all; }
+  .tag { flex-shrink:0; font-size:13px; padding:2px 9px; border-radius:20px; font-weight:600; }
+  .tag.ok { background:#e2f2e8; color:var(--ok); }
+  .tag.no { background:#fbe9e5; color:var(--warn); }
+  .files a { color:var(--main); font-size:14px; margin-right:10px; }
+  .item .act { margin-top:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .hint { color:#888; font-size:13px; }
+  .closed { background:#fff4e0; border-color:#f0c674; color:#8a5a00; }
+  input[type=file] { display:none; }
+
+  /* 手機 */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns:minmax(0,1fr); gap:0; padding-top:14px; }
+    aside { position:static; }
+    details.side > summary { display:block; }
+    details.side { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+    details.side[open] > summary { margin-bottom:12px; }
+    details.side .card { border:0; padding:0; margin:0 0 14px; }
+    details.side .card:last-child { margin-bottom:0; }
+    .items { grid-template-columns:1fr; }
+    .item .act button { flex:1; padding:13px; font-size:16px; }
+    .hint.drop { display:none; }
+    header h1 { font-size:19px; }
+    .names { grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); max-height:none; }
+  }
+
+  .demo-bar { background:#24463a; color:#f7f1e7; font-size:13px; }
+  .demo-bar .in { max-width:1180px; margin:0 auto; padding:8px 16px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
+  .demo-bar b { color:#c8a96b; letter-spacing:.08em; }
+  .demo-bar a { color:#f7f1e7; }
+  .demo-bar a.on { color:#c8a96b; font-weight:700; text-decoration:none; }
+  .demo-bar .sp { flex:1; }
+</style>
+</head>
+<body>
+<div class="demo-bar"><div class="in"><b>DEMO 示範版</b><span>店名、資料都是虛構的，上傳的檔案不會離開你的電腦</span><span class="sp"></span><a href="upload.html" class="on">收件端（分店）</a>｜<a href="admin.html">管理後台（總部）</a>｜<a href="#" onclick="APO_DEMO_RESET();return false">重設示範資料</a>｜<a href="index.html">回介紹頁</a></div></div>
+<header>
+  <div class="wrap">
+    <div>
+      <h1 id="title">月報收件</h1>
+      <p id="sub">載入中…</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside>
+    <details class="side" id="side" open>
+      <summary>📌 收件資訊 ／ 📥 下載專區 <span class="muted">（點此展開）</span></summary>
+      <div class="card" id="infoCard">
+        <h2>📌 收件資訊</h2>
+        <dl class="facts" id="facts" style="margin:0"></dl>
+        <div id="stat" class="stat" style="display:none"></div>
+      </div>
+      <div class="card" id="dlCard" style="display:none">
+        <h2>📥 下載專區</h2>
+        <div class="muted" style="margin:-6px 0 10px">表單範本・填寫說明</div>
+        <div id="dlList"></div>
+      </div>
+    </details>
+  </aside>
+
+  <main>
+    <div id="msg" class="msg"></div>
+
+    <div id="noticeBox" style="display:none">
+      <div class="ttl" id="nTitle">📢 本月收件說明</div>
+      <div class="notice nintro" id="nIntro"></div>
+      <div class="nsecs" id="nSecs"></div>
+    </div>
+    <div id="noticeBar" style="display:none" role="button">📢 <span style="flex:1" id="nBarTxt">撰寫重點</span><span class="muted">點此查看 ›</span></div>
+
+    <div id="login" class="card" style="display:none">
+      <h2>請選擇你的分店</h2>
+      <div id="passBox" style="display:none;margin-bottom:14px">
+        <label for="pass">通關碼</label>
+        <input type="password" id="pass" autocomplete="off" placeholder="請輸入總部提供的通關碼">
+      </div>
+      <input type="text" id="filter" placeholder="🔍 輸入分店名稱篩選">
+      <div class="names" id="names"></div>
+      <p class="muted" style="margin-bottom:0">點自己的分店就會進入繳交頁面。試試看：點一間店，上傳一個 Word 檔。</p>
+    </div>
+
+    <div id="mine" style="display:none">
+      <div class="card">
+        <div class="hello">
+          <div class="who"><b id="myName"></b> <span id="hi">店長您好</span></div>
+          <button class="ghost" id="switch">切換使用者</button>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+        <div id="mySum"></div>
+        <p class="muted" style="margin:8px 0 0">請優先上傳 <b>PDF</b>；上傳 Word 也可以，系統會自動另存一份 PDF。檔名由系統自動命名，不用自己改；同一份重新上傳會覆蓋舊檔。</p>
+      </div>
+      <div id="closed" class="card closed" style="display:none">目前已停止收件，如需補交請聯絡總部。</div>
+      <div class="items" id="list"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="box"><button class="ghost x" id="mClose">關閉 ✕</button><div id="mBody"></div></div></div>
+
+<script src="assets/fake-backend.js"></script>
+<script>
+var INFO = null, ME = null, PASS = '', N = null;
+var $ = function (id) { return document.getElementById(id); };
+var mobile = window.matchMedia('(max-width: 860px)');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function msg(text, type) { var m = $('msg'); m.textContent = text || ''; m.className = text ? 'msg ' + (type || 'err') : 'msg'; if (text) m.scrollIntoView({block: 'nearest'}); }
+function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function call(fn, args, ok, fail) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    msg(e && e.message ? e.message : String(e));
+    document.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    if (fail) fail(e);
+  });
+  r[fn].apply(r, args);
+}
+
+/* 側欄：電腦固定展開；手機在登入頁展開、個人頁收合 */
+function syncSide() {
+  if (!mobile.matches) $('side').open = true;
+  else $('side').open = $('mine').style.display === 'none';
+}
+if (mobile.addEventListener) mobile.addEventListener('change', syncSide);
+
+function renderHome() {
+  var files = INFO.downloads || [];
+  $('dlCard').style.display = files.length ? 'block' : 'none';
+  $('dlList').innerHTML = files.map(function (f) {
+    return '<div class="dl"><span>📄 ' + esc(f.name.replace(/^\d+[_\-.、\s]+/, '')) + '</span><button class="ghost" data-dl="' + esc(f.id) + '">下載</button></div>';
+  }).join('');
+  $('facts').innerHTML =
+    '<dt>收件月份</dt><dd>' + esc(INFO.termName) + '</dd>' +
+    '<dt>截止日期</dt><dd>' + esc(INFO.deadline || '另行公告') + '</dd>' +
+    '<dt>收件狀態</dt><dd class="' + (INFO.open ? '' : 'no') + '">' + (INFO.open ? '收件中' : '已停止收件') + '</dd>' +
+    '<dt>檔案格式</dt><dd>PDF 優先（Word 也可以）</dd>';
+  renderNotice();
+  renderStat();
+}
+function renderStat() {
+  var st = INFO.stats;
+  if (!st || !st.total) { $('stat').style.display = 'none'; return; }
+  var p = Math.round(st.done * 100 / st.total);
+  $('stat').style.display = 'block';
+  $('stat').innerHTML = '<div class="row"><span style="font-weight:600;color:var(--main)">📊 全公司繳交進度</span><b style="color:var(--ok)">' + p + '%</b></div>' +
+    '<div class="bar"><i style="width:' + p + '%"></i></div>' +
+    '<div class="leg"><span style="color:var(--ok)">已交 <b>' + st.done + '</b> 份</span>' +
+    '<span style="color:var(--warn)">未交 <b>' + (st.total - st.done) + '</b> 份</span>' +
+    '<span class="muted" style="font-size:14px">應交 ' + st.total + ' 份</span></div>';
+}
+/* 重要資訊切卡片：「1. 小標」或「短標題下一行接 - 項目」開新卡片；【…】當總標題 */
+function splitNotice(text) {
+  var lines = (text || '').split(/\r?\n/), title = '', intro = [], secs = [], cur = null;
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i].trim(), next = (lines[i + 1] || '');
+    var m = t.match(/^【(.*)】$/);
+    if (m && !title && !secs.length) { title = m[1]; continue; }
+    var isHead = /^\d+[.、．]\s*\S/.test(t) ||
+      (t && t.length <= 14 && !/^[-•・*]/.test(t) && !/[:：]$/.test(t) && /^[-•・*]/.test(next));
+    if (isHead) { cur = {head: t, body: []}; secs.push(cur); continue; }
+    (cur ? cur.body : intro).push(lines[i]);
+  }
+  return {title: title, intro: intro.join('\n').trim(), secs: secs};
+}
+function renderNotice() {
+  var n = splitNotice(INFO.notice);
+  N = n;
+  $('nTitle').textContent = '📢 ' + (n.title || '本月收件說明');
+  $('nBarTxt').textContent = n.title || '本月收件說明';
+  $('nIntro').style.display = n.intro ? 'block' : 'none';
+  $('nIntro').innerHTML = formatNotice(n.intro);
+  $('nSecs').innerHTML = n.secs.map(function (s) {
+    return '<details class="nsec"><summary>' + esc(s.head) + '</summary><div class="notice">' + formatNotice(s.body.join('\n').trim()) + '</div></details>';
+  }).join('');
+  $('mBody').innerHTML = '<h2>📢 ' + esc(n.title || '本月收件說明') + '</h2>' +
+    (n.intro ? '<div class="notice sec">' + formatNotice(n.intro) + '</div>' : '') +
+    n.secs.map(function (s) { return '<div class="notice sec"><div class="h">' + esc(s.head) + '</div>' + formatNotice(s.body.join('\n').trim()) + '</div>'; }).join('');
+  syncNotice();
+}
+function hasNotice() { return !!(INFO && (INFO.notice || '').trim()); }
+function syncNotice() {
+  var inMine = $('mine').style.display !== 'none';
+  $('noticeBox').style.display = hasNotice() && !inMine ? 'block' : 'none';
+  $('noticeBar').style.display = hasNotice() && inMine ? 'flex' : 'none';
+}
+$('noticeBar').onclick = function () { $('modal').classList.add('on'); };
+$('mClose').onclick = function () { $('modal').classList.remove('on'); };
+$('modal').onclick = function (e) { if (e.target === this) this.classList.remove('on'); };
+/* 重要資訊簡易排版：【標題】、1. 小標、- 項目、（兩格空白）- 子項目 */
+function formatNotice(text) {
+  return text.split(/\r?\n/).map(function (raw) {
+    var line = raw.replace(/\s+$/, '');
+    if (!line.trim()) return '<div class="gap"></div>';
+    var m;
+    if ((m = line.match(/^\s*(【.*】)\s*$/))) return '<div class="t">' + esc(m[1]) + '</div>';
+    if ((m = line.match(/^(\s{2,}|\t+)[-•・*]\s*(.*)$/))) return '<div class="b2">' + esc(m[2]) + '</div>';
+    if ((m = line.match(/^\s*[-•・*]\s*(.*)$/))) return '<div class="b">' + esc(m[1]) + '</div>';
+    if (/^\s*\d+[.、．]\s*\S/.test(line)) return '<div class="h">' + esc(line.trim()) + '</div>';
+    var t = line.trim();
+    if (t.length <= 12 && !/[0-9０-９]/.test(t)) return '<div class="l">' + esc(t) + '</div>';
+    return '<div class="p">' + esc(t) + '</div>';
+  }).join('');
+}
+
+function download(id, btn) {
+  btn.disabled = true; btn.textContent = '下載中…';
+  call('downloadFile', [id], function (f) {
+    var bin = atob(f.b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([arr], {type: f.mime}));
+    a.download = f.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    btn.disabled = false; btn.textContent = '下載';
+  });
+}
+
+/* 選名字 */
+var UNITS = [];
+function fillOwners() {
+  var q = $('filter').value.trim(), last = load('cp_name');
+  if (!INFO.owners.length) { $('names').innerHTML = ''; msg('目前名單是空的，請聯絡總部。'); return; }
+  var list = INFO.owners.filter(function (n) { return !q || n.indexOf(q) >= 0; });
+  $('names').innerHTML = list.map(function (n) {
+    var cls = (n === last ? 'last ' : '') + (UNITS.indexOf(n) >= 0 ? 'unit' : '');
+    return '<button class="' + cls + '" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+  }).join('') || '<div class="muted">找不到符合的名字</div>';
+}
+function showLogin() {
+  $('mine').style.display = 'none'; $('login').style.display = 'block';
+  $('passBox').style.display = INFO.needPass ? 'block' : 'none';
+  $('pass').value = load('cp_pass');
+  fillOwners(); syncSide(); syncNotice();
+}
+function enter(name, pass) {
+  msg('');
+  document.querySelectorAll('#names button').forEach(function (b) { b.disabled = true; });
+  call('getMyItems', [name, pass], function (res) {
+    PASS = pass; store('cp_name', name); store('cp_pass', pass);
+    render(res);
+    window.scrollTo(0, 0);
+  }, function () { if (INFO && $('mine').style.display === 'none') showLogin(); });
+}
+
+/* 我的項目 */
+function render(res) {
+  ME = res;
+  $('login').style.display = 'none'; $('mine').style.display = 'block';
+  $('myName').textContent = res.name;
+  $('hi').textContent = UNITS.indexOf(res.name) >= 0 ? '您好' : '店長您好';
+  var total = res.items.length, done = res.items.filter(function (i) { return i.done; }).length;
+  $('bar').style.width = (total ? done * 100 / total : 0) + '%';
+  $('mySum').innerHTML = '您負責 <b>' + total + '</b> 份，已交 <b style="color:var(--ok)">' + done + '</b> 份' +
+    (done < total ? '，尚缺 <b style="color:var(--warn)">' + (total - done) + '</b> 份' : '，全部完成，謝謝您！🎉');
+  $('closed').style.display = res.open ? 'none' : 'block';
+  $('list').innerHTML = res.items.map(function (it) {
+    var files = it.files.map(function (f) {
+      return '<a href="' + esc(f.url) + '" target="_blank">📎 ' + esc(f.ext.toUpperCase()) + '（' + (f.by === '自動轉檔' ? '由 Word 自動轉' : esc(f.time)) + '）</a>';
+    }).join('');
+    return '<div class="card item ' + (it.done ? 'done' : 'todo') + '" data-item="' + esc(it.id) + '">' +
+      '<h3><span>' + esc(it.label) + '</span>' + (it.done ? '<span class="tag ok">已交</span>' : '<span class="tag no">未交</span>') + '</h3>' +
+      '<div class="fname">' + esc(it.fileBase) + '.pdf</div>' +
+      (it.note ? '<div class="muted">' + esc(it.note) + '</div>' : '') +
+      (files ? '<div class="files">已上傳：' + files + '</div>' : '') +
+      '<div class="act"><input type="file" id="f_' + esc(it.id) + '" accept=".pdf,.doc,.docx,.odt" data-id="' + esc(it.id) + '">' +
+      '<button data-pick="' + esc(it.id) + '"' + (res.open ? '' : ' disabled') + '>' + (it.done ? '重新上傳' : '⬆ 上傳檔案') + '</button>' +
+      (res.open ? '<span class="hint drop">或把檔案拖曳到這裡</span>' : '') + '</div></div>';
+  }).join('');
+  syncSide(); syncNotice();
+}
+function uploadFile(id, file) {
+  if (!file) return;
+  var btn = document.querySelector('[data-pick="' + id + '"]');
+  if (!/\.(pdf|docx?|odt)$/i.test(file.name)) { msg('只接受 PDF 或 Word 檔'); return; }
+  if (file.size > INFO.maxMb * 1024 * 1024) { msg('檔案超過 ' + INFO.maxMb + 'MB，請壓縮後再上傳'); return; }
+  msg('上傳中，請稍候…（' + file.name + '）', 'info');
+  btn.disabled = true; btn.textContent = '上傳中…';
+  var reader = new FileReader();
+  reader.onload = function () {
+    call('upload', [ME.name, PASS, id, file.name, String(reader.result).split(',')[1]], function (res) {
+      render(res);
+      if (res.stats) { INFO.stats = res.stats; renderStat(); }
+      if (!res.needPdf) { msg('✅ 上傳成功！', 'info'); return; }
+      msg('✅ 上傳成功！正在幫你另存一份 PDF，可以先做別的事。', 'info');
+      var card = document.querySelector('[data-item="' + id + '"] .files');
+      if (card) card.insertAdjacentHTML('beforeend', '<span class="hint">⏳ PDF 轉檔中…</span>');
+      var who = ME.name;
+      google.script.run.withSuccessHandler(function (r) {
+        if (!ME || ME.name !== who || $('mine').style.display === 'none') return;
+        render(r);
+        msg(r.pdf ? '✅ 上傳成功！Word 檔已自動另存一份 PDF。' : '✅ 上傳成功！（Word 自動轉 PDF 沒成功，總部會再處理）', 'info');
+      }).withFailureHandler(function () {
+        var h = document.querySelector('[data-item="' + id + '"] .files .hint');
+        if (h) h.textContent = '（PDF 轉檔沒成功，總部會再處理）';
+      }).convertPdf(who, PASS, id);
+    });
+  };
+  reader.onerror = function () { msg('讀取檔案失敗，請再試一次'); btn.disabled = false; };
+  reader.readAsDataURL(file);
+}
+
+/* 事件 */
+$('filter').addEventListener('input', fillOwners);
+$('names').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-name]');
+  if (!b) return;
+  if (INFO.needPass && !$('pass').value.trim()) { msg('請先輸入通關碼'); $('pass').focus(); return; }
+  enter(b.getAttribute('data-name'), $('pass').value.trim());
+});
+document.addEventListener('click', function (e) {
+  var id = e.target.getAttribute && e.target.getAttribute('data-dl');
+  if (id) download(id, e.target);
+});
+$('switch').addEventListener('click', function () { store('cp_name', null); msg(''); $('filter').value = ''; showLogin(); });
+$('list').addEventListener('click', function (e) {
+  var id = e.target.getAttribute('data-pick');
+  if (id) $('f_' + id).click();
+});
+$('list').addEventListener('change', function (e) {
+  var id = e.target.getAttribute('data-id');
+  if (!id) return;
+  uploadFile(id, e.target.files[0]);
+  e.target.value = '';
+});
+/* 電腦版：拖曳上傳 */
+['dragenter', 'dragover'].forEach(function (t) {
+  $('list').addEventListener(t, function (e) {
+    var card = e.target.closest('.item');
+    if (!card || !ME.open) return;
+    e.preventDefault(); card.classList.add('drag');
+  });
+});
+['dragleave', 'drop'].forEach(function (t) {
+  $('list').addEventListener(t, function (e) {
+    var card = e.target.closest('.item');
+    if (!card) return;
+    e.preventDefault();
+    if (t === 'dragleave' && card.contains(e.relatedTarget)) return;
+    card.classList.remove('drag');
+    if (t === 'drop' && ME.open && e.dataTransfer.files.length) uploadFile(card.getAttribute('data-item'), e.dataTransfer.files[0]);
+  });
+});
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+var BOOT = null;
+function start(info) {
+  INFO = info;
+  $('title').textContent = info.termName + ' 月報收件';
+  $('sub').textContent = info.deadline ? '收件截止：' + info.deadline + (info.open ? '' : '（已停止收件）') : '';
+  renderHome();
+  var saved = load('cp_name');
+  if (saved && info.owners.indexOf(saved) >= 0 && (!info.needPass || load('cp_pass'))) { showLogin(); enter(saved, load('cp_pass')); }
+  else showLogin();
+}
+if (BOOT) start(BOOT); else call('getPublicInfo', [], start);
+</script>
+</body>
+</html>
