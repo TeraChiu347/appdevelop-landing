@@ -62,3 +62,5 @@ dialog{border:1px solid #6c8196;border-radius:12px;background:#081a30;color:whit
 
 /* Direct enrollment links keep the two plan choices distinct. */
 .plan{display:flex;flex-direction:column}.plan ul{flex:1}.plan-cta{width:100%;margin-top:22px;min-height:48px}.plan:not(.mvp) .plan-cta{border-color:var(--gold);color:var(--goldlight);background:transparent}.plan:not(.mvp) .plan-cta:hover{background:#203e58;color:#fff3d6}.course-inquiry{display:inline-block;font-size:15px;color:var(--goldlight);text-decoration:underline;text-underline-offset:4px}.course-inquiry:hover{color:#fff0c6}
+
+.course-links{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px}.course-more-link{display:inline-block;padding:10px 20px;border:1px solid var(--goldlight);border-radius:999px;color:var(--goldlight);font-size:15px;line-height:1.5}.course-more-link:hover{background:#ffffff14;color:#fff0c6}
